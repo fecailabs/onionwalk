@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 
 	"github.com/fecailabs/onionwalk/internal/version"
 )
@@ -81,6 +82,21 @@ func parseFlags(fs *flag.FlagSet, args []string, stderr io.Writer) int {
 	if fs.NArg() > 0 {
 		fmt.Fprintf(stderr, "onionwalk: unexpected argument %q\n", fs.Arg(0))
 		return 2
+	}
+	return 0
+}
+
+func writeOutput(path string, data []byte, stdout, stderr io.Writer, quiet bool) int {
+	if path == "" {
+		stdout.Write(data)
+		return 0
+	}
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		fmt.Fprintf(stderr, "onionwalk: write output: %v\n", err)
+		return 1
+	}
+	if !quiet {
+		fmt.Fprintf(stderr, "onionwalk: wrote %s\n", path)
 	}
 	return 0
 }

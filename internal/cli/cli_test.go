@@ -4,7 +4,13 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/fecailabs/onionwalk/internal/fake"
 )
+
+func socksConfigWithStall() fake.SOCKSConfig {
+	return fake.SOCKSConfig{StallHosts: map[string]bool{"slow.onion": true}}
+}
 
 func TestVersionForms(t *testing.T) {
 	for _, form := range []string{"-version", "--version", "version"} {
